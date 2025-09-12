@@ -1,4 +1,5 @@
 package assignement8;
+
 import java.util.function.Predicate;
 
 import tester.*;
@@ -6,11 +7,11 @@ import tester.*;
 public class Deque<T> {
 	Sentinel<T> header;
 
-	Deque(Sentinel<T> header) {
+	public Deque(Sentinel<T> header) {
 		this.header = header;
 	}
 
-	Deque() {
+	public Deque() {
 		this.header = new Sentinel<T>();
 	}
 
@@ -40,6 +41,26 @@ public class Deque<T> {
 
 	public void removeNode(Node<T> node) {
 		node.extract();
+	}
+
+	public boolean isEmpty() {
+		return this.header.isEmptyHelper();
+	}
+
+	public boolean contains(T t) {
+		return this.header.containsHelper(t);
+	}
+}
+
+class EqualsPredicate<T> implements Predicate<T> {
+	T data;
+
+	EqualsPredicate(T data) {
+		this.data = data;
+	}
+
+	public boolean test(T t) {
+		return this.data.equals(t);
 	}
 }
 
@@ -145,7 +166,20 @@ class Sentinel<T> extends ANode<T> {
 	}
 
 	public ANode<T> findHelper(Predicate<T> pred) {
-		return this;
+		return null;
+	}
+
+	public boolean isEmptyHelper() {
+		return this.equals(this.next) && this.equals(this.prev);
+	}
+
+	public boolean containsHelper(T t) {
+		ANode<T> findee = this.find(new EqualsPredicate<T>(t));
+		if (findee == null) {
+			return false;
+		} else {
+			return true;
+		}
 	}
 }
 
@@ -335,8 +369,15 @@ class ExamplesDeque {
 			}
 		}
 
+		class FindGTE implements Predicate<String> {
+			public boolean test(String s) {
+				return "gte".equals(s);
+			}
+		}
+
 		t.checkExpect(this.deque2.find(new FindCDE()), cde);
-		t.checkExpect(this.deque4.find(new FindCDE()), this.oneElmtSentinel);
-		t.checkExpect(this.deque3.find(new FindCDE()), this.unorderedSentinel);
+		t.checkExpect(this.deque2.find(new FindGTE()), null);
+		t.checkExpect(this.deque4.find(new FindCDE()), null);
+		t.checkExpect(this.deque3.find(new FindCDE()), null);
 	}
 }
